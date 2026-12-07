@@ -1,0 +1,263 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>School Fundraiser</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 24px;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #0f172a;
+            color: #f8fafc;
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 580px;
+            padding: 40px;
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px #0004;
+        }
+
+        h1 {
+            margin-top: 0;
+            font-size: 32px;
+        }
+
+        p {
+            color: #94a3b8;
+            line-height: 1.7;
+        }
+
+        .tag {
+            color: #818cf8;
+            font-size: 12px;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+
+        .amount {
+            font-size: 36px;
+            font-weight: bold;
+            margin-top: 30px;
+        }
+
+        .progress {
+            height: 12px;
+            background: #334155;
+            border-radius: 20px;
+            overflow: hidden;
+            margin: 20px 0 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #6366f1, #a78bfa);
+            border-radius: 20px;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            color: #94a3b8;
+            font-size: 14px;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 30px;
+            padding: 18px;
+            background: #635bff;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            background: #5148e5;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .secure {
+            text-align: center;
+            font-size: 12px;
+        }
+
+        footer {
+            border-top: 1px solid #334155;
+            margin-top: 25px;
+            padding-top: 15px;
+            text-align: center;
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+        a {
+            color: #a5b4fc;
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="container">
+
+        <div class="tag">SCHOOL FUNDRAISER</div>
+
+        <h1 id="title"></h1>
+
+        <p id="description"></p>
+
+        <div class="amount" id="raised"></div>
+        <p id="goal"></p>
+
+        <div class="progress"
+             role="progressbar"
+             aria-label="Fundraising progress"
+             aria-valuemin="0"
+             aria-valuemax="100"
+             aria-valuenow="0">
+            <div class="progress-fill" id="progress"></div>
+        </div>
+
+        <div class="stats">
+            <span id="percentage"></span>
+            <span id="donors"></span>
+        </div>
+
+        <button id="donate" disabled>
+            Donate Now
+        </button>
+
+        <p class="secure">
+            Secure payment processing through Stripe.
+            <br>
+            Choose your own donation amount at checkout.
+        </p>
+
+        <footer>
+            <p id="organizer"></p>
+            <a id="contact">Contact Organizer</a>
+            <p id="notice"></p>
+        </footer>
+
+    </main>
+
+    <script>
+
+        // ========================================
+        // CONFIGURATION - REPLACE THESE PARAMETERS
+        // ========================================
+
+        const CONFIG = {
+            stripePaymentLink: "https://donate.stripe.com/4gMcN65kZfLn9LDgak1wY00",
+
+            fundraiserName: "School Fundraiser Project",
+
+            description:
+                "REPLACE_ME: Explain the purpose of the fundraiser " +
+                "and exactly how the donated money will be used.",
+
+            organizer: "Dakota Thorpe",
+
+            contactEmail: "dakotath@wac24.xyz",
+
+            goal: 100,
+
+            raised: 8,
+
+            donors: 8,
+
+            currency: "CAD",
+
+            notice:
+                "No official charitable tax receipt is offered. If you do not trust this web service, do not use it."
+        };
+
+        // ========================================
+        // WEBSITE LOGIC - NO NEED TO EDIT BELOW
+        // ========================================
+
+        const $ = id => document.getElementById(id);
+
+        const money = amount =>
+            new Intl.NumberFormat("en-CA", {
+                style: "currency",
+                currency: CONFIG.currency
+            }).format(amount);
+
+        const percentage = CONFIG.goal > 0
+            ? (CONFIG.raised / CONFIG.goal) * 100
+            : 0;
+
+        const progress = Math.min(100, Math.max(0, percentage));
+
+        document.title = CONFIG.fundraiserName;
+
+        $("title").textContent = CONFIG.fundraiserName;
+        $("description").textContent = CONFIG.description;
+        $("raised").textContent = money(CONFIG.raised);
+        $("goal").textContent = "raised of " + money(CONFIG.goal);
+        $("percentage").textContent = percentage.toFixed(1) + "% funded";
+        $("donors").textContent = CONFIG.donors + " donations";
+        $("progress").style.width = progress + "%";
+
+        document.querySelector(".progress")
+            .setAttribute("aria-valuenow", progress);
+
+        $("organizer").textContent =
+            "Organized by " + CONFIG.organizer;
+
+        $("contact").href = "mailto:" + CONFIG.contactEmail;
+        $("notice").textContent = CONFIG.notice;
+
+        // Validate Stripe link before enabling payments.
+
+        try {
+            const url = new URL(CONFIG.stripePaymentLink);
+
+            if (
+                url.protocol === "https:" &&
+                url.hostname === "buy.stripe.com" &&
+                url.pathname.length > 1 &&
+                !url.href.includes("REPLACE_ME")
+            ) {
+                $("donate").disabled = false;
+
+                $("donate").addEventListener("click", () => {
+                    window.location.assign(url.href);
+                });
+            } else {
+                $("donate").textContent = "Donations Not Configured";
+            }
+        } catch {
+            $("donate").textContent = "Donations Not Configured";
+        }
+
+    </script>
+
+</body>
+</html>
